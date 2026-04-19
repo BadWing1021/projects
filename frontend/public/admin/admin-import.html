@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>非遗数据批量录入</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f5f7fa;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            padding: 30px;
+        }
+
+        h1 {
+            color: #1a1a2e;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .steps {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .step {
+            flex: 1;
+            padding: 15px;
+            background: #fff;
+            border-radius: 8px;
+            border-left: 4px solid #3b82f6;
+        }
+
+        .step h3 {
+            font-size: 14px;
+            color: #3b82f6;
+            margin-bottom: 8px;
+        }
+
+        .step p {
+            font-size: 13px;
+            color: #666;
+        }
+
+        .input-area {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 200px;
+            padding: 15px;
+            border: 2px solid #e1e4e8;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: monospace;
+            resize: vertical;
+            transition: border-color 0.3s;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #3b82f6;
+        }
+
+        .template-btn {
+            display: inline-block;
+            margin-bottom: 10px;
+            padding: 8px 16px;
+            background: #e3f2fd;
+            color: #1976d2;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .template-btn:hover {
+            background: #bbdefb;
+        }
+
+        .preview-section {
+            margin-top: 20px;
+        }
+
+        .preview-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .preview-count {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .error-count {
+            color: #d32f2f;
+            font-size: 14px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e1e4e8;
+        }
+
+        th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #555;
+            position: sticky;
+            top: 0;
+        }
+
+        tr:hover {
+            background: #f8f9fa;
+        }
+
+        .error-row {
+            background: #ffebee !important;
+        }
+
+        .error-msg {
+            color: #d32f2f;
+            font-size: 12px;
+        }
+
+        .actions {
+            margin-top: 30px;
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+
+        button {
+            padding: 12px 40px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: #3b82f6;
+            color: #fff;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: #2563eb;
+        }
+
+        .btn-primary:disabled {
+            background: #9ca3af;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background: #e5e7eb;
+            color: #374151;
+        }
+
+        .btn-secondary:hover {
+            background: #d1d5db;
+        }
+
+        .result {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            display: none;
+        }
+
+        .result.success {
+            display: block;
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .result.error {
+            display: block;
+            background: #ffebee;
+            color: #c62828;
+        }
+
+        .help-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+        }
+
+        .help-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: #fff;
+            padding: 30px;
+            border-radius: 12px;
+            max-width: 600px;
+            width: 90%;
+        }
+
+        .help-content h2 {
+            margin-bottom: 20px;
+        }
+
+        .help-content pre {
+            background: #f4f4f4;
+            padding: 15px;
+            border-radius: 6px;
+            overflow-x: auto;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .close-help {
+            margin-top: 20px;
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>🏛️ 非遗数据批量录入</h1>
+    <p class="subtitle">复制 Excel 或 CSV 数据，粘贴到下方，一键批量导入数据库</p>
+
+    <div class="steps">
+        <div class="step">
+            <h3>① 准备数据</h3>
+            <p>在 Excel 中整理好非遗数据，确保列名正确</p>
+        </div>
+        <div class="step">
+            <h3>② 复制粘贴</h3>
+            <p>复制 Excel 内容，粘贴到下方文本框</p>
+        </div>
+        <div class="step">
+            <h3>③ 预览确认</h3>
+            <p>检查数据预览，确认无误后点击导入</p>
+        </div>
+    </div>
+
+    <div class="input-area">
+        <label>📋 数据粘贴区（支持 Tab 分隔的表格数据）</label>
+        <button class="template-btn" onclick="showHelp()">📖 查看格式说明</button>
+        <textarea id="dataInput" placeholder="省份名称	非遗名称	类别	级别	申报地区	封面图片URL	简介&#10;北京市	京剧	传统戏剧	国家级	北京市	https://example.com/jingju.jpg	京剧简介...&#10;北京市	景泰蓝	传统技艺	国家级	东城区	https://example.com/jingtailan.jpg	景泰蓝简介..."></textarea>
+    </div>
+
+    <button class="btn-secondary" onclick="parseData()">👁️ 预览数据</button>
+
+    <div class="preview-section" id="previewSection" style="display:none;">
+        <div class="preview-header">
+            <span class="preview-count">共 <strong id="totalCount">0</strong> 条数据</span>
+            <span class="error-count" id="errorCount" style="display:none;">❌ <strong>0</strong> 条错误</span>
+        </div>
+        <div style="max-height: 400px; overflow: auto;">
+            <table id="previewTable">
+                <thead>
+                <tr>
+                    <th>序号</th>
+                    <th>省份</th>
+                    <th>名称</th>
+                    <th>类别</th>
+                    <th>级别</th>
+                    <th>申报地区</th>
+                    <th>封面图片</th>
+                    <th>简介</th>
+                    <th>状态</th>
+                </tr>
+                </thead>
+                <tbody id="previewBody">
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="actions">
+        <button class="btn-primary" id="importBtn" onclick="importData()" disabled>🚀 确认导入</button>
+        <button class="btn-secondary" onclick="clearAll()">🗑️ 清空</button>
+    </div>
+
+    <div class="result" id="result"></div>
+</div>
+
+<!-- 帮助弹窗 -->
+<div class="help-modal" id="helpModal" onclick="closeHelp(event)">
+    <div class="help-content" onclick="event.stopPropagation()">
+        <h2>📖 数据格式说明</h2>
+        <p><strong>方式一：Excel 复制粘贴</strong></p>
+        <p>直接在 Excel 中选中数据区域，复制后粘贴到输入框</p>
+        <br>
+        <p><strong>方式二：手动输入（Tab 分隔）</strong></p>
+        <pre>省份名称	非遗名称	类别	级别	申报地区	封面图片URL	简介
+北京市	京剧	传统戏剧	国家级	北京市	https://example.com/jingju.jpg	京剧是中国五大戏曲剧种之一
+北京市	景泰蓝	传统技艺	国家级	东城区	https://example.com/jingtailan.jpg	景泰蓝是特种金属工艺品类</pre>
+        <br>
+        <p><strong>类别选项：</strong>民间文学、传统音乐、传统舞蹈、传统戏剧、曲艺、传统体育、传统美术、传统技艺、传统医药、民俗</p>
+        <p><strong>级别选项：</strong>国家级、省级、市级、县级</p>
+        <button class="btn-primary close-help" onclick="closeHelp()">知道了</button>
+    </div>
+</div>
+
+<script>
+    // 省份名称到代码的映射（简化版，实际应从后端获取）
+    const provinceMap = {
+        '北京市': 'beijing', '天津市': 'tianjin', '上海市': 'shanghai', '重庆市': 'chongqing',
+        '河北省': 'hebei', '山西省': 'shanxi', '辽宁省': 'liaoning', '吉林省': 'jilin',
+        '黑龙江省': 'heilongjiang', '江苏省': 'jiangsu', '浙江省': 'zhejiang', '安徽省': 'anhui',
+        '福建省': 'fujian', '江西省': 'jiangxi', '山东省': 'shandong', '河南省': 'henan',
+        '湖北省': 'hubei', '湖南省': 'hunan', '广东省': 'guangdong', '海南省': 'hainan',
+        '四川省': 'sichuan', '贵州省': 'guizhou', '云南省': 'yunnan', '陕西省': 'shaanxi',
+        '甘肃省': 'gansu', '青海省': 'qinghai', '台湾省': 'taiwan', '内蒙古自治区': 'neimenggu',
+        '广西壮族自治区': 'guangxi', '西藏自治区': 'xizang', '宁夏回族自治区': 'ningxia',
+        '新疆维吾尔自治区': 'xinjiang', '香港特别行政区': 'xianggang', '澳门特别行政区': 'aomen'
+    };
+
+    const validCategories = ['民间文学', '传统音乐', '传统舞蹈', '传统戏剧', '曲艺',
+        '传统体育', '传统美术', '传统技艺', '传统医药', '民俗'];
+    const validLevels = ['国家级', '省级', '市级', '县级'];
+
+    let parsedData = [];
+
+    function showHelp() {
+        document.getElementById('helpModal').style.display = 'block';
+    }
+
+    function closeHelp(e) {
+        if (!e || e.target.id === 'helpModal') {
+            document.getElementById('helpModal').style.display = 'none';
+        }
+    }
+
+    function parseData() {
+        const input = document.getElementById('dataInput').value.trim();
+        if (!input) {
+            alert('请先粘贴数据');
+            return;
+        }
+
+        const lines = input.split('\n').filter(line => line.trim());
+        if (lines.length === 0) {
+            alert('没有检测到数据');
+            return;
+        }
+
+        parsedData = [];
+        const errors = [];
+
+        lines.forEach((line, index) => {
+            // 支持 Tab 或 多个空格分隔
+            const cols = line.split(/\t+/).map(s => s.trim());
+
+            if (cols.length < 6) {
+                // 尝试用多个空格分隔
+                const spaceCols = line.split(/\s{2,}/).map(s => s.trim());
+                if (spaceCols.length >= 6) {
+                    cols.length = 0;
+                    cols.push(...spaceCols);
+                }
+            }
+
+            const row = {
+                lineNum: index + 1,
+                provinceName: cols[0] || '',
+                name: cols[1] || '',
+                category: cols[2] || '',
+                level: cols[3] || '',
+                declarationArea: cols[4] || '',
+                coverImage: cols[5] || '',
+                description: cols[6] || '',
+                errors: []
+            };
+
+            // 验证
+            if (!row.provinceName || !provinceMap[row.provinceName]) {
+                row.errors.push('省份名称错误');
+            }
+            if (!row.name) row.errors.push('非遗名称不能为空');
+            if (!validCategories.includes(row.category)) {
+                row.errors.push('类别错误');
+            }
+            if (!validLevels.includes(row.level)) {
+                row.errors.push('级别错误');
+            }
+
+            parsedData.push(row);
+        });
+
+        renderPreview();
+    }
+
+    function renderPreview() {
+        const tbody = document.getElementById('previewBody');
+        tbody.innerHTML = '';
+
+        let errorCount = 0;
+
+        parsedData.forEach(row => {
+            const tr = document.createElement('tr');
+            if (row.errors.length > 0) {
+                tr.className = 'error-row';
+                errorCount++;
+            }
+
+            tr.innerHTML = `
+                    <td>${row.lineNum}</td>
+                    <td>${row.provinceName}</td>
+                    <td>${row.name}</td>
+                    <td>${row.category}</td>
+                    <td><span style="color: ${getLevelColor(row.level)}">${row.level}</span></td>
+                    <td>${row.declarationArea}</td>
+                    <td>${row.coverImage ? '✅' : '-'}</td>
+                    <td>${row.description.substring(0, 30)}${row.description.length > 30 ? '...' : ''}</td>
+                    <td>${row.errors.length > 0 ? '<span class="error-msg">' + row.errors.join(', ') + '</span>' : '✅ 正常'}</td>
+                `;
+
+            tbody.appendChild(tr);
+        });
+
+        document.getElementById('totalCount').textContent = parsedData.length;
+        document.getElementById('errorCount').style.display = errorCount > 0 ? 'inline' : 'none';
+        document.getElementById('errorCount').querySelector('strong').textContent = errorCount;
+        document.getElementById('previewSection').style.display = 'block';
+
+        // 有错误时禁用导入按钮
+        document.getElementById('importBtn').disabled = errorCount > 0 || parsedData.length === 0;
+    }
+
+    function getLevelColor(level) {
+        const colors = {
+            '国家级': '#d32f2f',
+            '省级': '#ed6c02',
+            '市级': '#2e7d32',
+            '县级': '#0288d1'
+        };
+        return colors[level] || '#666';
+    }
+
+    async function importData() {
+        const btn = document.getElementById('importBtn');
+        btn.disabled = true;
+        btn.textContent = '导入中...';
+
+        // 转换为后端需要的格式
+        const payload = parsedData.map(row => ({
+            provinceId: null, // 后端根据 provinceName 查询
+            provinceName: row.provinceName,
+            name: row.name,
+            category: row.category,
+            level: row.level,
+            declarationArea: row.declarationArea,
+            description: row.description,
+            coverImage: row.coverImage || '',
+            gallery: '[]'
+        }));
+
+        try {
+            const response = await fetch('http://k636af6b.natappfree.cc/api/admin/heritage/batch', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(payload)
+            });
+
+            const result = await response.json();
+
+            const resultDiv = document.getElementById('result');
+            if (result.code === 200) {
+                resultDiv.className = 'result success';
+                resultDiv.innerHTML = `✅ ${result.data}<br><small>请刷新页面继续导入下一批</small>`;
+            } else {
+                resultDiv.className = 'result error';
+                resultDiv.innerHTML = `❌ 导入失败：${result.message}`;
+            }
+        } catch (err) {
+            const resultDiv = document.getElementById('result');
+            resultDiv.className = 'result error';
+            resultDiv.innerHTML = `❌ 请求失败：${err.message}<br><small>请检查后端服务是否启动</small>`;
+        }
+
+        btn.textContent = '🚀 确认导入';
+    }
+
+    function clearAll() {
+        document.getElementById('dataInput').value = '';
+        document.getElementById('previewSection').style.display = 'none';
+        document.getElementById('result').className = 'result';
+        document.getElementById('result').style.display = 'none';
+        document.getElementById('importBtn').disabled = true;
+        parsedData = [];
+    }
+</script>
+</body>
+</html>

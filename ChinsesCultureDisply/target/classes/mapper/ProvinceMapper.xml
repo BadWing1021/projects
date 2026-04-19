@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.csx.chinsesculture.mapper.ProvinceMapper">
+
+    <resultMap id="provinceWithHeritageMap" type="com.csx.chinsesculture.entity.Province">
+        <id property="id" column="id"/>
+        <result property="provinceCode" column="province_code"/>
+        <result property="provinceName" column="province_name"/>
+        <result property="aliasName" column="alias_name"/>
+        <result property="description" column="description"/>
+        <result property="latitude" column="latitude"/>
+        <result property="longitude" column="longitude"/>
+        <result property="heritageCount" column="heritageCount"/>
+
+        <!-- 关键修改：改成正确的包名 -->
+        <collection property="heritageList"
+                    ofType="com.csx.chinsesculture.entity.HeritageItem"
+                    select="com.csx.chinsesculture.mapper.HeritageItemMapper.selectByProvinceId"
+                    column="id"/>
+    </resultMap>
+
+    <select id="selectByCodeWithHeritage" resultMap="provinceWithHeritageMap">
+        SELECT p.*, COUNT(h.id) as heritageCount
+        FROM province p
+                 LEFT JOIN heritage_item h ON p.id = h.province_id
+        WHERE p.province_code = #{code}
+        GROUP BY p.id
+    </select>
+
+    <!-- 获取所有省份及其非遗数量 -->
+    <select id="selectAllWithCount" resultType="com.csx.chinsesculture.entity.Province">
+        SELECT p.*, COUNT(h.id) as heritageCount
+        FROM province p
+                 LEFT JOIN heritage_item h ON p.id = h.province_id
+        GROUP BY p.id
+    </select>
+
+    <select id="selectByCode" resultType="com.csx.chinsesculture.entity.Province">
+        SELECT * FROM province WHERE province_code = #{code}
+    </select>
+
+    <select id="selectAll" resultType="com.csx.chinsesculture.entity.Province">
+        SELECT * FROM province
+    </select>
+
+    <select id="selectByName" resultType="com.csx.chinsesculture.entity.Province">
+        SELECT * FROM province WHERE province_name = #{name}
+    </select>
+
+</mapper>

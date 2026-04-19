@@ -1,0 +1,20 @@
+import { defineConfig } from 'vite'
+import vue from '@vitejs/plugin-vue'
+
+// https://vite.dev/config/
+export default defineConfig({
+  plugins: [vue()],
+  server:{
+    host:'0.0.0.0',
+    port:5173,
+    allowedHosts:true,
+    proxy: {
+      '/api': {
+        // target: 'http://we866db2.natappfree.cc',
+        // target: 'http://localhost:8080',
+        target:'/api',
+        changeOrigin: true
+      }
+    }
+  }
+})

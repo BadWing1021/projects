@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.csx.chinsesculture.mapper.InheritorMapper">
+
+    <select id="selectByHeritageId" resultType="com.csx.chinsesculture.entity.Inheritor">
+        SELECT * FROM inheritor
+        WHERE heritage_id = #{heritageId}
+        ORDER BY id ASC
+    </select>
+
+    <select id="selectById" resultType="com.csx.chinsesculture.entity.Inheritor">
+        SELECT * FROM inheritor
+        WHERE id = #{id}
+    </select>
+
+    <select id="selectAll" resultType="com.csx.chinsesculture.entity.Inheritor">
+        SELECT * FROM inheritor
+        ORDER BY id ASC
+    </select>
+
+    <select id="selectByKeyword" resultType="com.csx.chinsesculture.entity.Inheritor">
+        SELECT * FROM inheritor
+        WHERE name LIKE CONCAT('%', #{keyword}, '%')
+           OR title LIKE CONCAT('%', #{keyword}, '%')
+           OR description LIKE CONCAT('%', #{keyword}, '%')
+        ORDER BY id ASC
+    </select>
+
+    <insert id="insert" parameterType="com.csx.chinsesculture.entity.Inheritor" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO inheritor (heritage_id, name, gender, nation, birth_year, title, category,
+                              project_code, project_name, publish_time, declaration_area,
+                              declaration_unit, description, photo_url)
+        VALUES (#{heritageId}, #{name}, #{gender}, #{nation}, #{birthYear}, #{title}, #{category},
+                #{projectCode}, #{projectName}, #{publishTime}, #{declarationArea},
+                #{declarationUnit}, #{description}, #{photoUrl})
+    </insert>
+
+    <update id="update" parameterType="com.csx.chinsesculture.entity.Inheritor">
+        UPDATE inheritor
+        SET heritage_id = #{heritageId},
+            name = #{name},
+            gender = #{gender},
+            nation = #{nation},
+            birth_year = #{birthYear},
+            title = #{title},
+            category = #{category},
+            project_code = #{projectCode},
+            project_name = #{projectName},
+            publish_time = #{publishTime},
+            declaration_area = #{declarationArea},
+            declaration_unit = #{declarationUnit},
+            description = #{description},
+            photo_url = #{photoUrl}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM inheritor
+        WHERE id = #{id}
+    </delete>
+
+    <delete id="deleteByHeritageId">
+        DELETE FROM inheritor
+        WHERE heritage_id = #{heritageId}
+    </delete>
+
+    <!-- 分页查询 -->
+    <select id="selectPage" resultType="com.csx.chinsesculture.entity.Inheritor">
+        SELECT * FROM inheritor
+        ORDER BY id ASC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <!-- 条件分页查询 -->
+    <select id="selectPageByConditions" resultType="com.csx.chinsesculture.entity.Inheritor">
+        SELECT * FROM inheritor
+        WHERE 1=1
+        <if test="gender != null and gender != ''">
+            AND gender = #{gender}
+        </if>
+        <if test="category != null and category != ''">
+            AND category = #{category}
+        </if>
+        <if test="keyword != null and keyword != ''">
+            AND (name LIKE CONCAT('%', #{keyword}, '%')
+                 OR project_name LIKE CONCAT('%', #{keyword}, '%')
+                 OR title LIKE CONCAT('%', #{keyword}, '%')
+                 OR declaration_area LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        ORDER BY id ASC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <!-- 条件统计总数 -->
+    <select id="countByConditions" resultType="int">
+        SELECT COUNT(*) FROM inheritor
+        WHERE 1=1
+        <if test="gender != null and gender != ''">
+            AND gender = #{gender}
+        </if>
+        <if test="category != null and category != ''">
+            AND category = #{category}
+        </if>
+        <if test="keyword != null and keyword != ''">
+            AND (name LIKE CONCAT('%', #{keyword}, '%')
+                 OR project_name LIKE CONCAT('%', #{keyword}, '%')
+                 OR title LIKE CONCAT('%', #{keyword}, '%')
+                 OR declaration_area LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+    </select>
+
+</mapper>

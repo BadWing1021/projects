@@ -1,0 +1,47 @@
+server:
+  port: 8080
+  servlet:
+    context-path: /api
+
+spring:
+  application:
+    name: heritage-platform
+
+  datasource:
+    type: com.alibaba.druid.pool.DruidDataSource
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/heritage_db?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    username: root
+    password: 123456
+
+    druid:
+      initial-size: 5
+      min-idle: 5
+      max-active: 20
+      max-wait: 60000
+
+# MyBatis配置
+mybatis:
+  mapper-locations: classpath:mapper/*.xml
+  type-aliases-package: com.csx.chinsesculture.entity
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+
+# 跨域配置
+cors:
+  allowed-origins:"*"
+
+# Ollama AI配置（本地优先）
+ollama:
+  base-url: http://localhost:11434
+  model: qwen:4b
+  timeout: 120
+  max-retries: 3
+
+# DeepSeek AI配置（Ollama不可用时的备用）
+deepseek:
+  api-key: sk-c588688b2fa140e18ad9eda3a21fe672
+  base-url: https://api.deepseek.com
+  model: deepseek-chat
+  timeout: 120
